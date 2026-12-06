@@ -14,6 +14,11 @@ export const PYTH_FEEDS: Record<string, string> = {
   'ETH-PERP': '0xff61491a931112ddf1bd8147cd1b641375f79f5825126d665480874634fd0ace',
 };
 
+let pythKey: string | undefined =
+  typeof process !== 'undefined' ? process.env?.PYTH_API_KEY : undefined;
+/** Worker: call with env.PYTH_API_KEY before fetchPrices. */
+export function setPythApiKey(key?: string) { if (key) pythKey = key; }
+
 const MAX_AGE_S = 45;            // reject Pyth prices older than this
 const MAX_CONF_BPS = 50n;        // reject if confidence interval > 0.5% of price
 const MAX_DEVIATION_BPS = 200n;  // skip the tick if Pyth and Coinbase differ > 2%
@@ -29,6 +34,7 @@ async function fetchPyth(symbols: string[]): Promise<Record<string, bigint>> {
   const qs = wanted.map((s) => `ids[]=${PYTH_FEEDS[s]}`).join('&');
   const res = await fetch(`https://hermes.pyth.network/v2/updates/price/latest?${qs}&parsed=true&encoding=hex`, {
     signal: AbortSignal.timeout(8_000),
+    headers: pythKey ? { Authorization: `Bearer ${pythKey}` } : {},
   });
   if (!res.ok) throw new Error(`hermes ${res.status}`);
   const body = (await res.json()) as {
