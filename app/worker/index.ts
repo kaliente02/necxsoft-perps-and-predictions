@@ -6,12 +6,14 @@
 //
 // Secrets:  KEEPER_SECRET_KEY  (JSON byte array of the keeper keypair; wrangler secret put)
 //           RPC_URL            (devnet RPC with an API key; the public endpoint blocks Workers)
+//           PYTH_API_KEY       (Pyth Hermes key; prices fall back to Coinbase without it)
 import { type Address, createClient, createKeyPairSignerFromBytes, isAddress, lamports } from '@solana/kit';
 import { solanaRpc } from '@solana/kit-plugin-rpc';
 import { signer } from '@solana/kit-plugin-signer';
 import { getTransferSolInstruction } from '@solana-program/system';
 import { getTransferInstruction } from '@solana-program/token';
 import { createKeeper } from '../src/lib/keeper';
+import { setPythApiKey } from '../src/lib/prices';
 import { USD, ata, createAtaIx, formatUsd, loadPerpsState, tokenBalance } from '../src/lib/perps';
 
 interface KVNamespace {
@@ -30,6 +32,7 @@ type Env = {
   FAUCET: KVNamespace;
   KEEPER_SECRET_KEY: string;
   RPC_URL: string;
+  PYTH_API_KEY?: string;
 };
 
 const TICK_MS = 30_000;
@@ -52,6 +55,7 @@ const MAX_CLAIMS_PER_IP = 10;
 const ALLOWED_ORIGINS = ['https://necxsoft.com', 'https://www.necxsoft.com', 'http://127.0.0.1:5173', 'http://localhost:5173'];
 
 async function keeperClient(env: Env) {
+  setPythApiKey(env.PYTH_API_KEY);
   const keypair = await createKeyPairSignerFromBytes(new Uint8Array(JSON.parse(env.KEEPER_SECRET_KEY)));
   return createClient()
     .use(signer(keypair))
