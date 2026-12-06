@@ -16,12 +16,14 @@ import { useHistory, useNowSecs, useOrders, useOwner, usePerpsState, usePosition
 import { Earn } from './pages/Earn';
 import { Portfolio } from './pages/Portfolio';
 import { Predict } from './pages/Predict';
+import { Stats } from './pages/Stats';
 
 function pageFromHash(): Page {
   const hash = window.location.hash;
   if (hash.startsWith('#/earn')) return 'earn';
   if (hash.startsWith('#/predict')) return 'predict';
   if (hash.startsWith('#/portfolio')) return 'portfolio';
+  if (hash.startsWith('#/stats')) return 'stats';
   return 'trade';
 }
 
@@ -88,6 +90,8 @@ npm run keeper`}</pre>
     content = (
       <Portfolio state={state} owner={owner} positions={positions} orders={orders} usdcBalance={usdcBalance} lpSupply={lpSupply} now={now} />
     );
+  } else if (page === 'stats') {
+    content = <Stats state={state} now={now} />;
   } else if (page === 'earn') {
     content = <Earn state={state} owner={owner} usdcBalance={usdcBalance} lpSupply={lpSupply} />;
   } else {

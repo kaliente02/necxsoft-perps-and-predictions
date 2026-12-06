@@ -8,3 +8,4 @@ test-ledger
 .surfpool
 app/dist
 app/.env
+.wrangler/
