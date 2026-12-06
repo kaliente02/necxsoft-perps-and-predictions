@@ -79,7 +79,8 @@ export function TxProvider({ children }: { children: ReactNode }) {
       return;
     }
     // v1 by default; wallets that can't sign v1 go through the v0 stack.
-    const sender = connected.supportedTransactionVersions.has(1) ? client : clientV0;
+    // v0 only: wallets (Phantom) can't simulate v1 transactions yet and flag them as malicious.
+    const sender = clientV0;
     upsert({ id, kind: 'pending', title: label, body: 'Simulating, then approve in your wallet…' });
     try {
       const instructions = await build(client.payer);
