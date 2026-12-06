@@ -45,8 +45,8 @@ const TICKS_PER_RUN = 2;
 const ROLL_HOURS = 4;
 const ROLL_LIQUIDITY = 2_000n * USD;
 const FAUCET_USDC = 1_000n * USD;
-const FAUCET_SOL = 50_000_000n; // 0.05 SOL, for fees and account rent
-const SOL_TOP_UP_BELOW = 20_000_000n;
+const FAUCET_SOL = 20_000_000n; // 0.02 SOL, for fees and account rent
+const SOL_TOP_UP_BELOW = 10_000_000n;
 /** The keeper keeps this much SOL for its own fees. */
 const KEEPER_SOL_RESERVE = 500_000_000n;
 const DAY = 86_400;
