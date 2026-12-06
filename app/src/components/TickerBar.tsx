@@ -153,8 +153,11 @@ export function TickerBar({
           </dd>
         </div>
         <div>
-          <dt>Oracle</dt>
-          <dd className={stale ? 'neg' : ''}>
+          <dt>Oracle · Pyth</dt>
+          <dd
+            className={stale ? 'neg' : ''}
+            title="Prices come from Pyth Hermes, cross-checked against Coinbase, and are pushed on-chain by the keeper (Coinbase is the fallback if Pyth is unavailable). The program rejects prices older than 120 s."
+          >
             <span className={`status-dot ${stale ? 'down' : 'ok'}`} aria-hidden />
             {stale ? `Stale · ${age}s` : `Live · ${Math.max(age, 0)}s`}
           </dd>
