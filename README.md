@@ -25,7 +25,7 @@ app/                     React + Vite web app, Codama-generated Kit client, admi
 | Orders | Jupiter-style resting `Order` PDAs: limit (escrows collateral), take-profit and stop-loss (all or part of a position). A keeper fills them at the oracle price once `trigger_price` is crossed and keeps the order's rent |
 | History | The app rebuilds trade history and PnL cards from the program's events in the owner's transaction logs |
 | Order book | The Trade page shows every trader's resting limit orders as bids and asks, grouped by price around the oracle mark, plus a feed of recent fills decoded from market events. Market orders fill against the pool, so they never rest in the book |
-| Oracle | Per-market price pushed by an oracle authority (the keeper) |
+| Oracle      | Per-market price pushed by an oracle authority (the keeper), sourced from Pyth Hermes and cross-checked against Coinbase |
 
 Instructions: `initialize`, `add_market`, `update_exchange`, `update_market`, `update_price`,
 `add_liquidity`, `remove_liquidity`, `increase_position`, `decrease_position`, `close_position`, `liquidate`,
@@ -82,9 +82,30 @@ The keeper also keeps one rolling price market per perp open (`ROLL_HOURS`, defa
 
 ## Before mainnet (not production-ready)
 
-- **Oracle:** prices are pushed by a single trusted key from Coinbase's public API. Replace with an on-chain
+- **Oracle:** prices are Pyth-sourced (Hermes, staleness and confidence guards, Coinbase cross-check) but pushed by a single trusted key. Next step: verify Pyth price updates on-chain inside the program.
   pull oracle (e.g. Pyth) verified inside `increase_position` / `close_position` / `liquidate`, with confidence checks.
-- **No partial close, collateral withdrawal, or funding between longs and shorts.** Borrow fees only.
+- **Funding, partial close and collateral withdrawal** are implemented, but parameters are untuned and unaudited.
 - **Rounding** uses floor division throughout; review direction-of-rounding against the pool.
 - **Admin** is a single key with pause and parameter control; use a multisig + timelock.
 - Get an independent audit.
+
+## Oracle (updated during the hackathon)
+
+Prices come from **Pyth Hermes** (primary), cross-checked against **Coinbase spot**, and are pushed on-chain by the keeper.
+- Pyth prices are rejected if older than 45 s or if the confidence interval is wider than 0.5%.
+- If Pyth and Coinbase differ by more than 2%, that tick is skipped.
+- If Pyth is unavailable, the keeper falls back to Coinbase.
+- The program rejects on-chain prices older than 120 s.
+
+Limit: the keeper is still a trusted pusher, so prices are not yet verified on-chain. On-chain Pyth pull verification is the next step. Devnet only; the USDC is a mock.
+
+## Hosted keeper
+
+A Cloudflare Worker runs the keeper on a one-minute cron (two ticks per run): it pushes prices, fills resting orders, liquidates, and opens rolling prediction markets. Secrets (keeper key, RPC URL, Pyth key) are Worker secrets and are not in the repo.
+
+## Added during the hackathon
+
+- Pyth Hermes price source with staleness, confidence and cross-venue guards (`app/src/lib/prices.ts`)
+- Pyth key wired into the hosted keeper (`app/worker/index.ts`)
+- Oracle source shown in the ticker bar, smaller faucet SOL drip to protect the keeper balance
+- Corrected README limits (funding, partial close and collateral withdrawal now exist)
